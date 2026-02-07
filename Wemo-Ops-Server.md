@@ -142,3 +142,107 @@ sudo journalctl -u wemo-web -n 50 --no-pager
 * "Connection Refused": Ensure the service is running (systemctl status wemo-web) and the firewall port 5000 is open.
 
 * Devices Not Found: Ensure the server is on the same subnet as your Wemo devices. Wemo discovery (UPnP) does not work across different VLANs or subnets.
+
+# Wemo Ops Server (Debian / Ubuntu)
+Wemo Ops Server is a lightweight, headless automation service designed to manage Belkin Wemo smart devices on your local network. It is optimized for Debian-based systems like Ubuntu Server, Debian Stable, Raspberry Pi OS, and Linux Mint.
+
+## Key Features
+* Web-Based Dashboard: Control devices from any browser on your network.
+
+* Headless Operation: Runs as a systemd background service (no monitor needed).
+
+* Automated Scheduling: Reliable on/off schedules that run 24/7.
+
+* Auto-Discovery: Automatically scans and registers Wemo devices on your subnet.
+
+* Zero Dependencies: All required Python libraries are bundled securely within the package.
+
+## Installation Guide
+This guide covers installation using APT (Advanced Package Tool).
+
+### 1. Add the Repository
+First, add the QRussell Repo to your system sources so you can install and update the package easily.
+
+```bash
+# Add the repo source to a new list file
+echo "deb [trusted=yes] https://qrussell.github.io/qrussell-repo/deb ./" | sudo tee /etc/apt/sources.list.d/qrussell.list
+```
+### 2. Update & Install
+Refresh your package list and install the server.
+
+```bash
+sudo apt update
+sudo apt install wemo-ops-server
+```
+### 3. Enable and Start the Service
+Once installed, start the background service and ensure it launches automatically when the server reboots.
+
+```Bash
+sudo systemctl enable --now wemo-web
+```
+### 4. Configure the Firewall
+The web interface runs on port 5000. If you are using UFW (Uncomplicated Firewall), which is standard on Ubuntu, you must allow traffic on this port.
+
+```bash
+sudo ufw allow 5000/tcp
+(If you are not using UFW, ensure port 5000 is open in your specific firewall solution).
+```
+### Accessing the Dashboard
+Once the service is running, open a web browser on any device connected to the same network and navigate to:
+
+```bash
+http://<server-ip-address>:5000
+```
+(Example: http://192.168.1.50:5000)
+
+## User Guide
+### 1. Dashboard Overview
+* The main page displays a live view of your smart home environment.
+
+* Device Cards: Each Wemo device appears as a card with its current status.
+
+* Toggle Switch: Click to turn a device On or Off instantly.
+
+* Live Status: The server polls devices periodically to ensure the status is accurate.
+
+### 2. Device Discovery
+* The server automatically scans for devices on startup and periodically in the background.
+
+* Adding New Devices: Simply connect a new Wemo device to your WiFi. The server will detect it within a few minutes.
+
+* Force Scan: To force an immediate scan, you can restart the service:
+
+```bash
+sudo systemctl restart wemo-web
+```
+### 3. Creating Schedules
+* The server allows you to define automated actions that run independently of your computer.
+
+* Click the Schedules tab in the navigation bar.
+
+* Select a Device, an Action (On/Off), and a Time (24-hour format).
+
+* Choose the Days of the Week for the schedule to repeat.
+
+* Click Add Schedule.
+
+## Technical Details
+### File Locations
+* Executable: /usr/bin/wemo-ops-server
+
+* Application Files: /opt/WemoOpsServer/
+
+* Service File: /etc/systemd/system/wemo-web.service
+
+## Logs & Troubleshooting
+If the dashboard is not loading or devices are not being found, check the system logs:
+
+```bash
+# View the last 50 log entries
+sudo journalctl -u wemo-web -n 50 --no-pager
+```
+## Common Issues:
+
+> "Port 5000 already in use": Another application might be using port 5000.
+
+**Discovery Fails:** Ensure the server is on the same subnet as your Wemo devices. UPnP discovery packets usually do not cross router boundaries or VLANs.
