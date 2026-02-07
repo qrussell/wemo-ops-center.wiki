@@ -1,7 +1,25 @@
 # Wemo Ops Server
 Wemo Ops Server is a lightweight, headless automation service designed to manage Belkin Wemo smart devices on your local network. Unlike the desktop version, this server is built to run 24/7 on background infrastructure—such as a Raspberry Pi, a virtual machine, or a dedicated server—providing a Web UI for control and a robust backend for automated schedules.
 
-<img width="871" height="1141" alt="image" src="https://github.com/user-attachments/assets/1c3b025b-05a7-43a1-827c-525710e1dcdb" />
+<table>
+  <tr>
+    <th width="50%">Dashboard</th>
+    <th width="50%">Settings</th>
+  </tr>
+  <tr>
+    <td><img width="981" height="1137" alt="dashboard-dark" src="https://github.com/user-attachments/assets/e946d2c9-af92-4304-b8dd-d9f3108d7497" /></td>
+    <td><img width="975" height="1135" alt="settings-dark" src="https://github.com/user-attachments/assets/73c6ac96-6ffb-46f8-b0b3-f97b843223e5" /></td>
+  </tr>
+  <tr>
+    <th width="50%">Automation Time</th>
+    <th width="50%">Automation Sunrise/Sunset</th>
+  </tr>
+  <tr>
+    <td><img width="977" height="1137" alt="automation-dark" src="https://github.com/user-attachments/assets/5b5a59fc-6272-43fd-81f6-d601dec3efd2" /></td>
+    <td><img width="1005" height="1136" alt="automation2-dark" src="https://github.com/user-attachments/assets/5eb25162-c369-456c-a7ff-eb303857fde4" /></td>
+</td>
+</tr>
+</table>
 
 ## Key Features
 
