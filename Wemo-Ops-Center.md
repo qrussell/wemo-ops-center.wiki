@@ -141,6 +141,158 @@ Wemo Ops Center is built to run where you need it.
 </table>
 
 ---
+## Screenshots of the Wemo Ops Center Desktop App
+
+### 1. Device Dashboard
+The primary interface for real-time monitoring and toggle control of all discovered Wemo devices.
+<table>
+  <tr>
+    <th width="50%">Light Mode Dashboard</th>
+    <th width="50%">Dark Mode Dashboard</th>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/f27064bc-6aea-49b5-8c86-c4b3d711cfe3" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/c82bc543-431c-4ab3-aec9-286bbdd85fcb" width="100%"></td>
+</tr>
+</table>
+<p align="center"> <i>Figure 1: The main dashboard showing device status and device controls.</i> </p>
+
+### 2. Connect to the mobile web app to control Wemo devices.
+
+A mobile-optimized web application is hosted on the server running in the background after the wemo-ops-center app is installed.  Connect to the mobile web app using the QR code.
+
+<table>
+  <tr>
+    <th width="50%">Light Mode Mobile App QR Code</th>
+    <th width="50%">Dark Mode Mobile App QR Code</th>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/36bc246b-f470-4049-ab14-1b2b1934baf9" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/b938e228-f0b1-462a-b3a5-38f1cb567306" width="100%"></td>
+</tr>
+</table>
+<p align="center"> <i>Figure 2: Connect to mobile web app.</i> </p>
+
+### 3. Network Provisioner
+The specialized interface is used for pushing Wi-Fi credentials to new devices via HTTP POST.
+
+<table>
+  <tr>
+    <th width="50%">Light Mode Provisioner Connected</th>
+    <th width="50%">Dark Mode Provisioner Connected</th>
+  </tr>
+  <tr>    
+    <td><img src="https://github.com/user-attachments/assets/c5660483-e082-46c3-8290-3c16320a23a9" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/0b09e4e7-12eb-46bc-b669-085fbbf18225" width="100%"></td>
+  </tr>
+  <tr>
+    <th width="50%">Light Mode Provisioner</th>
+    <th width="50%">Dark Mode Provisioner</th>
+  </tr>
+  <tr>    
+    <td><img src="https://github.com/user-attachments/assets/e404b585-71c5-41be-8794-dc484d909e1c" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/03ab35aa-f8e7-4a53-93e5-658d1d689e64" width="100%"></td>
+  </tr>
+</table>
+
+<p align="center"><i>Figure 3: Configuring SSID and password for a new WeMo device.</i> </p>
+
+### 4. Solar Automation Engine
+The configuration screen for setting up schedules based on local Sunrise and Sunset events.
+<table>
+  <tr>
+    <th width="50%">Light Mode Automation</th>
+    <th width="50%">Dark Mode Automation</th>
+  </tr>
+  <tr>    
+<td><img src="https://github.com/user-attachments/assets/5181d2fa-2990-472e-9449-d99831c3bc17" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/5d2c3c44-675c-4588-8692-3d4741682779" width="100%"></td>
+</tr>
+</table>
+
+<p align="center"><i>Figure 4: Setting a 30-minute offset for sunset-triggered lighting.</i> </p>
+
+### 5. Factory-Reset, Setup Wifi, or Clear Personal Data.
+Factory-reset, set up WiFi, or clear personal data remotely without physically touching the WeMo device.
+<table>
+  <tr>
+    <th width="50%">Light Mode Maintenance</th>
+    <th width="50%">Dark Mode Maintenance</th>
+  </tr>
+<tr>    
+<td><img src="https://github.com/user-attachments/assets/dfbe3950-311b-4791-a306-8fb8d40087ab" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/574d2e02-a732-4ae1-9daf-749493197ea1" width="100%"></td>
+</tr>
+</table>
+<p align="center"><i>Figure 5: Maintenance for Factory-Reset, WiFi Setup, and Clear Personal Data.</i> </p>
+
+### 6. Change Light / Dark mode and Font Scaling
+Set your preference for light or dark mode and change font scaling to match your screen size requirements.
+
+<table>
+  <tr>
+    <th width="50%">Light Mode Settings</th>
+    <th width="50%">Dark Mode Settings</th>
+  </tr>
+  <tr> 
+  <tr>    
+    <td><img src="https://github.com/user-attachments/assets/aa54231a-037e-43ed-8592-b7b0bc751f99" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/c1c62088-b9e9-4116-afe5-838a8fc420dd" width="100%"></td>
+  </tr>
+</table>
+
+<p align="center"><i>Figure 6: Settings for light and dark mode and font scaling.</i> </p>
+
+---
+
+## Screenshots of the Wemo Ops Center Mobile Web App
+
+### 1. Device Dashboard
+The primary interface for real-time monitoring and toggle control of all discovered Wemo devices.  Change Light / Dark mode.
+<table>
+  <tr>
+    <th width="50%">Light Mode Dashboard</th>
+    <th width="50%">Dark Mode Dashboard</th>
+  </tr>
+  <tr>
+    <td><img src="https://github.com/user-attachments/assets/422356df-9600-4917-901f-8fa72a2effeb" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/b5f12bf5-6444-4b36-8577-57d3db4415d2" width="100%"></td>
+</tr>
+</table>
+<p align="center"> <i>Figure 7: The main dashboard showing device status, device controls, and set light/dark mode.</i> </p>
+
+### 2. Solar Automation Engine
+The configuration screen for setting up schedules based on local Sunrise and Sunset events.
+<table>
+  <tr>
+    <th width="50%">Light Mode Automation</th>
+    <th width="50%">Dark Mode Automation</th>
+  </tr>
+  <tr>    
+    <td><img src="https://github.com/user-attachments/assets/0179ad10-6798-4d60-b8b1-b5305a5566cf" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/929ba89e-7c27-451d-860e-058edaaf3b97" width="100%"></td>
+</tr>
+</table>
+
+<p align="center"><i>Figure 8: Setting a 30-minute offset for sunset-triggered lighting.</i> </p>
+
+### 3. Settings
+Save subnet settings for scanning devices on remote subnets, and scan the IoT VLAN from the LAN.
+
+<table>
+  <tr>
+    <th width="50%">Light Mode Settings</th>
+    <th width="50%">Dark Mode Settings</th>
+  </tr>
+  <tr> 
+  <tr>    
+    <td><img src="https://github.com/user-attachments/assets/804e0418-3484-424a-b729-55cf578f76cb" width="100%"></td>
+    <td><img src="https://github.com/user-attachments/assets/ba9a5b40-046a-4be6-8acc-ec4e8d5518fb" width="100%"></td>
+  </tr>
+</table>
+
+<p align="center"><i>Figure 9: Settings for setting and saving subnet scanning.</i> </p>
+---
 
 ## 📥 Installation Instructions 
 
