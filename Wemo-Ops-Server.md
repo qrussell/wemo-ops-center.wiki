@@ -1,4 +1,4 @@
-# Wemo Ops Server
+# Wemo Ops Server v1.0.2
 Wemo Ops Server is a lightweight, headless automation service designed to manage Belkin Wemo smart devices on your local network. Unlike the desktop version, this server is built to run 24/7 on background infrastructure—such as a Raspberry Pi, a virtual machine, or a dedicated server—providing a Web UI for control and a robust backend for automated schedules.
 
 <table>
