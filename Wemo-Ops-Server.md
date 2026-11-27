@@ -1,248 +1,172 @@
-# Wemo Ops Server v1.0.2
-Wemo Ops Server is a lightweight, headless automation service designed to manage Belkin Wemo smart devices on your local network. Unlike the desktop version, this server is built to run 24/7 on background infrastructure—such as a Raspberry Pi, a virtual machine, or a dedicated server—providing a Web UI for control and a robust backend for automated schedules.
+# Wemo Ops Server and Docker
 
-<table>
-  <tr>
-    <th width="50%">Dashboard</th>
-  </tr>
-  <tr>
-    <td><img width="981" height="1137" alt="dashboard-dark" src="https://github.com/user-attachments/assets/e946d2c9-af92-4304-b8dd-d9f3108d7497" /></td>
-  </tr>
-  <tr>
-    <th width="50%">Settings</th>
-  </tr>
-  <tr>
-    <td><img width="975" height="1135" alt="settings-dark" src="https://github.com/user-attachments/assets/73c6ac96-6ffb-46f8-b0b3-f97b843223e5" /></td>
-  </tr>
-  <tr>
-    <th width="50%">Automation Time</th>
-  </tr>
-  <tr>
-    <td><img width="977" height="1137" alt="automation-dark" src="https://github.com/user-attachments/assets/5b5a59fc-6272-43fd-81f6-d601dec3efd2" /></td>
-</tr>
-  <tr>
-    <th width="50%">Automation Sunrise/Sunset</th>
-  </tr>
-  <tr>
-    <td><img width="1005" height="1136" alt="automation2-dark" src="https://github.com/user-attachments/assets/5eb25162-c369-456c-a7ff-eb303857fde4" /></td>
-</tr>
-</table>
+**Wemo Ops Server** is the always-on part of Wemo Ops Center: it finds your devices, keeps their state up to date, runs your [schedules](Schedules), keeps device clocks in sync and serves the [mobile web app](Mobile-Web-App) on port **5050**. Run it on a Raspberry Pi, NAS, VM or home server and your schedules keep running when your computer is off.
 
-## Key Features
+It is the same program as the desktop app's background service, so everything here also applies to that service.
 
-* **Web-Based Dashboard:** Control all your Wemo devices from any browser on your network.
+> **No login.** The server has no username or password and listens on all network interfaces. Keep it on your home network, never port-forward it, and use a VPN if you need it from outside. See [SECURITY.md](https://github.com/qrussell/wemo-ops-center/blob/main/SECURITY.md).
 
-* **Headless Operation:** Runs as a systemd background service; no monitor required.
+> This page replaces the old "Wemo Ops Server v1.0.2" page. That standalone server used port 5000 and the `wemo-web` service and is no longer maintained. If you still run it, switch to the `wemo-ops` package or Docker below.
 
-* **Automated Scheduling:** Create complex on/off schedules that run reliably even if your computer is off.
+## Ways to run it
 
-* **Auto-Discovery:** Automatically scans and registers Wemo devices on your local subnet.
+| | Linux package | Docker |
+|---|---|---|
+| Install | `sudo apt install wemo-ops` / `sudo dnf install wemo-ops` from the [package repository](Installation#linux) | `docker compose up -d` |
+| Also includes | The desktop app | Server only |
+| Runs as | systemd service `wemo-ops-server` (as root) | Container `wemo-ops-server` (as `PUID`/`PGID`) |
+| Data folder | `/var/lib/wemo-ops` | Volume `wemo-data`, mounted at `/data` |
+| Updates | `apt upgrade` / `dnf upgrade` | `docker compose pull && docker compose up -d` |
+| Architectures | x86-64, ARM64 | amd64, arm64 |
 
-* **Resource Efficient:** Optimized Python backend with minimal CPU/RAM footprint.
+Both need to be on the **same network as your Wemo devices** (or able to route to their VLAN).
 
-# Installation (RedHat / Rocky / Fedora)
-This guide covers installation using the RPM package manager (dnf or yum).
+## Linux package
 
-### 1. Add the Repository
-First, add the official QRussell Repo to your system so you can receive updates automatically.
+After installing, the service is already running:
 
 ```bash
-sudo dnf config-manager --add-repo https://qrussell.github.io/qrussell-repo/qrussell.repo
+systemctl status wemo-ops-server        # is it running?
+sudo systemctl restart wemo-ops-server  # restart it
+journalctl -u wemo-ops-server -f        # follow its log
 ```
-### 2. Install the Server
-Install the package. This will automatically pull in any required Python dependencies.
+
+Open `http://<server-ip>:5050` from any device on your network. The package opens the needed ports if `ufw` or `firewalld` is active:
+
+| Port | Used for |
+|---|---|
+| 5050/tcp | Web app and API |
+| 1900/udp | Device discovery (SSDP) |
+| 49152–49155/tcp | Wemo device control |
+
+To open them by hand:
 
 ```bash
-sudo dnf install wemo-ops-server
+# firewalld (Fedora, RHEL, Rocky)
+sudo firewall-cmd --permanent --add-port=5050/tcp --add-port=1900/udp --add-port=49152-49155/tcp && sudo firewall-cmd --reload
+# ufw (Ubuntu, Debian)
+sudo ufw allow 5050/tcp && sudo ufw allow 1900/udp && sudo ufw allow 49152:49155/tcp
 ```
-### 3. Enable and Start the Service
-By default, services on RedHat/Rocky Linux are not enabled automatically. You must start the service and set it to launch on boot.
+
+On a headless server you don't need the desktop app. To change the port or scan interval, add an override with `sudo systemctl edit wemo-ops-server`:
+
+```ini
+[Service]
+Environment=PORT=5050
+Environment=SCAN_INTERVAL=300
+```
+
+## Docker
 
 ```bash
-sudo systemctl enable --now wemo-web
+curl -fsSLO https://raw.githubusercontent.com/qrussell/wemo-ops-center/main/universal-app/docker-compose.yml
+docker compose up -d
 ```
-### 4. Configure the Firewall
-The web interface runs on port 5000. You must allow traffic through the firewall to access the dashboard from other computers.
+
+The compose file:
+
+```yaml
+services:
+  wemo-server:
+    image: ghcr.io/qrussell/wemo-ops-server:latest
+    container_name: wemo-ops-server
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/New_York
+      - PORT=5050
+      - SCAN_INTERVAL=300
+    volumes:
+      - wemo-data:/data
+
+volumes:
+  wemo-data:
+    name: wemo-data
+```
+
+* **`network_mode: host` is required.** Discovery uses broadcast and scans your subnets, which doesn't work through Docker's bridge network.
+* **Linux host only.** Docker Desktop on Windows and macOS runs containers in a VM behind its own network, so devices aren't found. Use the desktop app on those systems.
+* **Set `TZ`** to your [time zone](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones), or schedules run in UTC.
+* To pin a version instead of `latest`, use e.g. `ghcr.io/qrussell/wemo-ops-server:5.6.0`.
+* Health check: the image checks `/api/status` every 30 seconds (`docker ps` shows `healthy`).
+* Logs: `docker logs -f wemo-ops-server`, or `server.log` in the volume.
+* Portainer, Unraid, Synology and similar: create the container with the same image, host networking, environment variables and a volume (or folder) mounted at `/data`.
+
+## Settings
+
+### Environment variables
+
+| Variable | Default | What it does |
+|---|---|---|
+| `PORT` | `5050` | Port of the web app and API |
+| `SCAN_INTERVAL` | `300` | Seconds between background scans of saved subnets |
+| `TZ` | system time zone | Time zone for schedules (Docker) |
+| `PUID`, `PGID` | `1000` | User and group the container runs as, and owner of `/data` (Docker) |
+| `WEMO_OPS_SERVER_URL` | (none) | Desktop app only: use this server instead of the local service. Overrides the address in Settings |
+
+### Settings in the web app
+
+**Setup** in the [mobile web app](Mobile-Web-App) has the network list (add or delete saved subnets), **Deep-scan all connected networks every 5 min**, **Keep device clocks in sync (daily)** and **Sync Clocks Now**. The same settings are in the desktop app when it is connected to the server.
+
+### Location for sunrise and sunset
+
+A server on its own doesn't know where it is. Set its location once, or sunrise/sunset schedules won't run (see [Schedules](Schedules#sunrise-and-sunset)):
 
 ```bash
-# Allow traffic on port 5000
-sudo firewall-cmd --add-port=5000/tcp --permanent
+curl -X POST http://<server>:5050/api/settings -H "Content-Type: application/json" -d '{"lat": "40.71", "lng": "-74.01"}'
 ```
-```bash
-# Reload firewall rules to apply changes
-sudo firewall-cmd --reload
-```
-## Accessing the Dashboard
-Once the service is running, open a web browser on any device connected to the same network and navigate to:
-```bash
-http://<server-ip-address>:5000
-```
-(Example: http://192.168.1.50:5000)
 
-## User Guide
-### 1. Dashboard Overview
+## Connect the desktop app to a server
 
-* The main page ("Dashboard") provides a live view of your environment.
+Use your server's devices and schedules from the desktop app instead of running a second service on your computer.
 
-* Device Cards: Each discovered Wemo device appears as a card.
+1. In the desktop app, open **Settings → Background Service**.
+2. Turn off **Use the background service on this computer**.
+3. Enter the server's address, e.g. `homelab.local:5050` or `192.168.1.10` (`http://` and `:5050` are added if you leave them out).
+4. Click **Save & Test**. The sidebar shows **CONNECTED** (or **UNREACHABLE** if it can't reach the server).
 
-* Toggle Switch: Click the toggle to turn a device On or Off instantly.
+Now **Scan**, schedules, settings and the **Mobile App** QR code all use the server. Provisioning, Maintenance, schedules stored on the plug and Integrations still talk to devices directly from your computer, so the computer must be on the same network as the devices for those.
 
-* Refresh Status: The server polls devices periodically, but you can refresh the page to see the latest states.
+You can also start the app with the environment variable `WEMO_OPS_SERVER_URL=http://homelab.local:5050`.
 
-### 2. Device Discovery
-* If you add a new Wemo device to your home:
+## Data folders
 
-* Ensure the device is connected to your WiFi.
+Everything is stored as JSON files; there is no database.
 
-* The server automatically scans for new devices in the background every few minutes.
+| Where | Folder |
+|---|---|
+| Linux package service (root) | `/var/lib/wemo-ops` |
+| Docker | `/data` (the `wemo-data` volume) |
+| Windows (desktop app and its service) | `%APPDATA%\WemoOps` |
+| macOS desktop app | `~/Library/Application Support/WemoOps` |
+| macOS background service, and the server run by a normal user on Linux | `~/.local/share/WemoOps` |
+| Linux desktop app | `~/.local/share/WemoOps` |
 
-* To force a scan, restart the service:
+| File | What it holds | Written by |
+|---|---|---|
+| `settings.json` | Theme, scale, saved subnets, scan and clock options, remote server address, location (`lat`/`lng`) | Desktop app, service, web app (shared, merged) |
+| `schedules.json` | Schedules run by Wemo Ops | Service / server |
+| `devices.json` | Devices found, so they show up quickly after a restart | Service / server |
+| `wifi_profiles.json` | Saved Wi-Fi profiles for the Provisioner, **including passwords** | Desktop app |
+| `server.log` | Scans, schedule runs, errors | Service / server |
+| `rules-backups/` | Zip backups of plug rules before every change | Desktop app |
 
-```bash
-sudo systemctl restart wemo-web
-```
-### 3. Configuring Automation Schedules
-* The server allows you to define automated actions (e.g., "Turn on Living Room Light at Sunset").
+### Back up and move to a new machine
 
-* Click the Schedules tab in the top navigation bar.
+1. Stop the server (`sudo systemctl stop wemo-ops-server`, `docker compose down`, or quit the app and service).
+2. Copy `settings.json` and `schedules.json` (and `wifi_profiles.json` and `rules-backups/` from the desktop app if you want them). For Docker: `docker run --rm -v wemo-data:/data -v "$PWD":/backup alpine tar czf /backup/wemo-data.tgz -C /data .`
+3. Put them in the data folder on the new machine and start it. Devices are found again by the first scan.
 
-* Create a New Schedule:
+`wifi_profiles.json` holds your Wi-Fi password in plain text: keep backups private.
 
-* Device: Select the target Wemo device from the dropdown.
+## Upgrading
 
-* Action: Choose ON or OFF.
+* Linux package: `sudo apt update && sudo apt upgrade` or `sudo dnf upgrade`. The service restarts.
+* Docker: `docker compose pull && docker compose up -d`. Your data stays in the volume.
+* Settings and schedules are kept across upgrades. Read the [release notes](https://github.com/qrussell/wemo-ops-center/releases) for anything to do by hand.
 
-* Time: Enter the time in 24-hour format (e.g., 18:30 for 6:30 PM).
+## API
 
-* Days: Select which days of the week the schedule should run.
-
-* Save: Click "Add Schedule". The server will now execute this action automatically as long as the service is running.
-
-## Technical Details
-### File Locations
-
-* Executable: /usr/bin/wemo-ops-server (The startup script)
-
-* Application Code: /opt/WemoOpsServer/
-
-* Data & Config: /var/lib/wemo-ops/ (Database and logs)
-
-* Service File: /usr/lib/systemd/system/wemo-web.service
-
-## Logs & Troubleshooting
-* If the server isn't behaving as expected, check the service logs:
-
-```bash
-# View the last 50 log entries
-sudo journalctl -u wemo-web -n 50 --no-pager
-```
-## Common Issues:
-
-* "Connection Refused": Ensure the service is running (systemctl status wemo-web) and the firewall port 5000 is open.
-
-* Devices Not Found: Ensure the server is on the same subnet as your Wemo devices. Wemo discovery (UPnP) does not work across different VLANs or subnets.
-
-# Wemo Ops Server (Debian / Ubuntu)
-Wemo Ops Server is a lightweight, headless automation service designed to manage Belkin Wemo smart devices on your local network. It is optimized for Debian-based systems like Ubuntu Server, Debian Stable, Raspberry Pi OS, and Linux Mint.
-
-## Key Features
-* Web-Based Dashboard: Control devices from any browser on your network.
-
-* Headless Operation: Runs as a systemd background service (no monitor needed).
-
-* Automated Scheduling: Reliable on/off schedules that run 24/7.
-
-* Auto-Discovery: Automatically scans and registers Wemo devices on your subnet.
-
-* Zero Dependencies: All required Python libraries are bundled securely within the package.
-
-## Installation Guide
-This guide covers installation using APT (Advanced Package Tool).
-
-### 1. Add the Repository
-First, add the QRussell Repo to your system sources so you can install and update the package easily.
-
-```bash
-# Add the repo source to a new list file
-echo "deb [trusted=yes] https://qrussell.github.io/qrussell-repo/deb ./" | sudo tee /etc/apt/sources.list.d/qrussell.list
-```
-### 2. Update & Install
-Refresh your package list and install the server.
-
-```bash
-sudo apt update
-sudo apt install wemo-ops-server
-```
-### 3. Enable and Start the Service
-Once installed, start the background service and ensure it launches automatically when the server reboots.
-
-```Bash
-sudo systemctl enable --now wemo-web
-```
-### 4. Configure the Firewall
-The web interface runs on port 5000. If you are using UFW (Uncomplicated Firewall), which is standard on Ubuntu, you must allow traffic on this port.
-
-```bash
-sudo ufw allow 5000/tcp
-(If you are not using UFW, ensure port 5000 is open in your specific firewall solution).
-```
-### Accessing the Dashboard
-Once the service is running, open a web browser on any device connected to the same network and navigate to:
-
-```bash
-http://<server-ip-address>:5000
-```
-(Example: http://192.168.1.50:5000)
-
-## User Guide
-### 1. Dashboard Overview
-* The main page displays a live view of your smart home environment.
-
-* Device Cards: Each Wemo device appears as a card with its current status.
-
-* Toggle Switch: Click to turn a device On or Off instantly.
-
-* Live Status: The server polls devices periodically to ensure the status is accurate.
-
-### 2. Device Discovery
-* The server automatically scans for devices on startup and periodically in the background.
-
-* Adding New Devices: Simply connect a new Wemo device to your WiFi. The server will detect it within a few minutes.
-
-* Force Scan: To force an immediate scan, you can restart the service:
-
-```bash
-sudo systemctl restart wemo-web
-```
-### 3. Creating Schedules
-* The server allows you to define automated actions that run independently of your computer.
-
-* Click the Schedules tab in the navigation bar.
-
-* Select a Device, an Action (On/Off), and a Time (24-hour format).
-
-* Choose the Days of the Week for the schedule to repeat.
-
-* Click Add Schedule.
-
-## Technical Details
-### File Locations
-* Executable: /usr/bin/wemo-ops-server
-
-* Application Files: /opt/WemoOpsServer/
-
-* Service File: /etc/systemd/system/wemo-web.service
-
-## Logs & Troubleshooting
-If the dashboard is not loading or devices are not being found, check the system logs:
-
-```bash
-# View the last 50 log entries
-sudo journalctl -u wemo-web -n 50 --no-pager
-```
-## Common Issues:
-
-> "Port 5000 already in use": Another application might be using port 5000.
-
-**Discovery Fails:** Ensure the server is on the same subnet as your Wemo devices. UPnP discovery packets usually do not cross router boundaries or VLANs.
+The web app talks to the server through a small HTTP API you can use too: [Server API](Server-API).
